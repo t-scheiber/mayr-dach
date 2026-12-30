@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
+import { randomUUID } from "crypto";
 import { prisma } from "@/lib/db";
 import { sendApplicationNotification } from "@/lib/email";
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+/** The name a visitor's file is stored and shown under: no folders, no control characters. */
+function safeFilename(name: string): string {
+  const base = name.split(/[\\/]/).pop() ?? "";
+  // eslint-disable-next-line no-control-regex
+  return base.replace(/[\u0000-\u001f"<>:|?*]/g, "").replace(/^\.+/, "").slice(-120) || "file";
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -36,6 +46,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (cv.size > MAX_FILE_BYTES || (motivation && motivation.size > MAX_FILE_BYTES)) {
+      return NextResponse.json({ error: "submitFailed" }, { status: 413 });
+    }
+
     if (motivation && motivation.size > 0 && !allowedTypes.includes(motivation.type)) {
       return NextResponse.json(
         { error: "invalidMotivationType" },
@@ -44,13 +58,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Create upload directory for this application
-    const timestamp = Date.now();
-    const uploadDir = join(process.cwd(), "uploads", `${timestamp}-${name.replace(/\s+/g, "-").toLowerCase()}`);
+    const uploadDir = join(process.cwd(), "uploads", `${Date.now()}-${randomUUID()}`);
     await mkdir(uploadDir, { recursive: true });
 
     // Save CV
     const cvBuffer = Buffer.from(await cv.arrayBuffer());
-    const cvFilename = `cv-${cv.name}`;
+    const cvFilename = `cv-${safeFilename(cv.name)}`;
     const cvPath = join(uploadDir, cvFilename);
     await writeFile(cvPath, cvBuffer);
 
@@ -58,7 +71,7 @@ export async function POST(request: NextRequest) {
     let motivationFilename: string | null = null;
     let motivationPath: string | null = null;
     if (motivation && motivation.size > 0) {
-      motivationFilename = `motivation-${motivation.name}`;
+      motivationFilename = `motivation-${safeFilename(motivation.name)}`;
       motivationPath = join(uploadDir, motivationFilename);
       const motivationBuffer = Buffer.from(await motivation.arrayBuffer());
       await writeFile(motivationPath, motivationBuffer);

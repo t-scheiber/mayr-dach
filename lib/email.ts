@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { createMagicLinkUrl } from "./magic-link";
+import { escapeHtml } from "./escape-html";
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -87,14 +88,14 @@ export async function sendContactNotification(contact: {
     "Neue Kontaktanfrage",
     `
       <table style="border-collapse:collapse;width:100%;">
-        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Name:</td><td style="padding:6px 0;">${contact.name}</td></tr>
-        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">E-Mail:</td><td style="padding:6px 0;"><a href="mailto:${contact.email}" style="color:#8b1e23;">${contact.email}</a></td></tr>
-        ${contact.phone ? `<tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Telefon:</td><td style="padding:6px 0;"><a href="tel:${contact.phone}" style="color:#8b1e23;">${contact.phone}</a></td></tr>` : ""}
+        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Name:</td><td style="padding:6px 0;">${escapeHtml(contact.name)}</td></tr>
+        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">E-Mail:</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(contact.email)}" style="color:#8b1e23;">${escapeHtml(contact.email)}</a></td></tr>
+        ${contact.phone ? `<tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Telefon:</td><td style="padding:6px 0;"><a href="tel:${escapeHtml(contact.phone)}" style="color:#8b1e23;">${escapeHtml(contact.phone)}</a></td></tr>` : ""}
         <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Sprache:</td><td style="padding:6px 0;">${isEn ? "Englisch" : "Deutsch"}</td></tr>
       </table>
       <div style="margin-top:16px;padding:16px;background:#f9fafb;border-radius:6px;border:1px solid #e5e7eb;">
         <p style="margin:0 0 4px;font-weight:bold;color:#6b7280;font-size:13px;">Nachricht:</p>
-        <p style="margin:0;color:#374151;line-height:1.6;white-space:pre-wrap;">${contact.message}</p>
+        <p style="margin:0;color:#374151;line-height:1.6;white-space:pre-wrap;">${escapeHtml(contact.message)}</p>
       </div>
     `
   );
@@ -104,7 +105,7 @@ export async function sendContactNotification(contact: {
     isEn
       ? `
         <p style="color:#374151;line-height:1.6;">
-          Dear ${contact.name},
+          Dear ${escapeHtml(contact.name)},
         </p>
         <p style="color:#374151;line-height:1.6;">
           Thank you for reaching out to us. We have received your message and will get back to you as soon as possible.
@@ -117,7 +118,7 @@ export async function sendContactNotification(contact: {
       `
       : `
         <p style="color:#374151;line-height:1.6;">
-          Sehr geehrte/r ${contact.name},
+          Sehr geehrte/r ${escapeHtml(contact.name)},
         </p>
         <p style="color:#374151;line-height:1.6;">
           vielen Dank für Ihre Kontaktaufnahme. Wir haben Ihre Nachricht erhalten und werden uns so schnell wie möglich bei Ihnen melden.
@@ -170,10 +171,10 @@ export async function sendApplicationNotification(application: {
     "Neue Bewerbung eingegangen",
     `
       <table style="border-collapse:collapse;width:100%;">
-        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Name:</td><td style="padding:6px 0;">${application.name}</td></tr>
-        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">E-Mail:</td><td style="padding:6px 0;"><a href="mailto:${application.email}" style="color:#8b1e23;">${application.email}</a></td></tr>
-        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Telefon:</td><td style="padding:6px 0;"><a href="tel:${application.phone}" style="color:#8b1e23;">${application.phone}</a></td></tr>
-        ${application.position ? `<tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Position:</td><td style="padding:6px 0;">${application.position}</td></tr>` : ""}
+        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Name:</td><td style="padding:6px 0;">${escapeHtml(application.name)}</td></tr>
+        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">E-Mail:</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(application.email)}" style="color:#8b1e23;">${escapeHtml(application.email)}</a></td></tr>
+        <tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Telefon:</td><td style="padding:6px 0;"><a href="tel:${escapeHtml(application.phone)}" style="color:#8b1e23;">${escapeHtml(application.phone)}</a></td></tr>
+        ${application.position ? `<tr><td style="padding:6px 12px 6px 0;font-weight:bold;color:#6b7280;">Position:</td><td style="padding:6px 0;">${escapeHtml(application.position)}</td></tr>` : ""}
       </table>
       <p style="margin-top:20px;">
         <a href="${adminUrl}" style="display:inline-block;background:#8b1e23;color:white;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:bold;">
@@ -187,10 +188,10 @@ export async function sendApplicationNotification(application: {
     "Vielen Dank für Ihre Bewerbung!",
     `
       <p style="color:#374151;line-height:1.6;">
-        Sehr geehrte/r ${application.name},
+        Sehr geehrte/r ${escapeHtml(application.name)},
       </p>
       <p style="color:#374151;line-height:1.6;">
-        vielen Dank für Ihre Bewerbung${application.position ? ` als <strong>${application.position}</strong>` : ""} bei der Karl Mayr GmbH &amp; Co. KG.
+        vielen Dank für Ihre Bewerbung${application.position ? ` als <strong>${escapeHtml(application.position)}</strong>` : ""} bei der Karl Mayr GmbH &amp; Co. KG.
       </p>
       <p style="color:#374151;line-height:1.6;">
         Wir haben Ihre Unterlagen erhalten und werden diese sorgfältig prüfen. Sie erhalten in Kürze eine Rückmeldung von uns.
