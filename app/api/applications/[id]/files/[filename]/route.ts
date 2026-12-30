@@ -56,7 +56,8 @@ export async function GET(
     return new NextResponse(file, {
       headers: {
         "Content-Type": contentType,
-        "Content-Disposition": `inline; filename="${originalFilename}"`,
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(originalFilename)}`,
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch {
